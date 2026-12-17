@@ -1,1 +1,1 @@
-# bedrock-rag-platform
+# bedrock-rag-platform project
