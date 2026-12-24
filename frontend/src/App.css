@@ -1,0 +1,13 @@
+.app { max-width: 760px; margin: 0 auto; padding: 32px 16px; }
+h1 { margin: 0 0 4px; }
+.subtitle { color: #666; margin: 0 0 24px; }
+.ask-row { display: flex; gap: 8px; }
+.ask-row input { flex: 1; padding: 12px; font-size: 16px; border: 1px solid #ccc; border-radius: 8px; }
+.ask-row button { padding: 12px 20px; font-size: 16px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; }
+.ask-row button:disabled { background: #93b4f5; cursor: default; }
+.card { background: #fff; border: 1px solid #e3e5e8; border-radius: 10px; padding: 16px; margin-top: 20px; }
+.answer { white-space: pre-wrap; line-height: 1.5; }
+.error { color: #b42318; margin-top: 16px; }
+.source { border-top: 1px solid #eee; padding-top: 10px; margin-top: 10px; font-size: 14px; }
+.source .meta { color: #555; font-weight: 600; }
+.source p { margin: 4px 0 0; color: #444; }
