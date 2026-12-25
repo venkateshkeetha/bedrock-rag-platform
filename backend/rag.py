@@ -21,18 +21,29 @@ def cosine(a, b):
     norm_b = math.sqrt(sum(y * y for y in b))
     return dot / (norm_a * norm_b)
 
-def answer(question, chunks):
+def _build_request(question, chunks):
     context = "\n\n".join(
         f"[{i + 1}] (source: {c['source']})\n{c['text']}" for i, c in enumerate(chunks)
     )
     system = "Answer using only the numbered context. If the context doesn't contain the answer, say you don't know. Cite sources like [1]."
     prompt = f"Context:\n{context}\n\nQuestion: {question}"
-    response = client.converse(
-        modelId=CHAT_MODEL,
-        system=[{"text": system}],
-        messages=[{"role": "user", "content": [{"text": prompt}]}],
-        inferenceConfig={"maxTokens": 500, "temperature": 0},
-    )
+    return {
+        "modelId": CHAT_MODEL,
+        "system": [{"text": system}],
+        "messages": [{"role": "user", "content": [{"text": prompt}]}],
+        "inferenceConfig": {"maxTokens": 500, "temperature": 0},
+    }
+
+
+def answer(question, chunks):
+    response = client.converse(**_build_request(question, chunks))
     return response["output"]["message"]["content"][0]["text"]
+
+
+def answer_stream(question, chunks):
+    response = client.converse_stream(**_build_request(question, chunks))
+    for event in response["stream"]:
+        if "contentBlockDelta" in event:
+            yield event["contentBlockDelta"]["delta"].get("text", "")
 
 

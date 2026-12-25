@@ -17,10 +17,8 @@ def retrieve(question, top_k=TOP_K):
     return scored[:top_k]
 
 
-def ask_question(question):
-    matches = retrieve(question)
-    text = answer(question, [r for _, r in matches])
-    sources = [
+def format_sources(matches):
+    return [
         {
             "source": r["source"],
             "chunk_id": r["chunk_id"],
@@ -29,4 +27,9 @@ def ask_question(question):
         }
         for score, r in matches
     ]
-    return {"answer": text, "sources": sources}
+
+
+def ask_question(question):
+    matches = retrieve(question)
+    text = answer(question, [r for _, r in matches])
+    return {"answer": text, "sources": format_sources(matches)}

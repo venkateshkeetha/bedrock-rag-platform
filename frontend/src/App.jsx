@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./App.css";
 
-const API_URL = "http://127.0.0.1:8000/ask";
+const STREAM_URL = "http://127.0.0.1:8000/ask/stream";
 
 export default function App() {
   const [question, setQuestion] = useState("");
@@ -9,20 +9,49 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  function handleEvent(message) {
+    const lines = message.split("\n");
+    const event = lines.find((l) => l.startsWith("event: "))?.slice(7);
+    const dataLine = lines.find((l) => l.startsWith("data: "))?.slice(6);
+    if (!event || dataLine === undefined) return;
+    const data = JSON.parse(dataLine);
+
+    if (event === "sources") {
+      setResult((prev) => ({ ...prev, sources: data }));
+    } else if (event === "token") {
+      setResult((prev) => ({ ...prev, answer: prev.answer + data }));
+    } else if (event === "error") {
+      setError(data);
+    }
+  }
+
   async function handleAsk() {
     const q = question.trim();
     if (!q) return;
     setLoading(true);
     setError("");
-    setResult(null);
+    setResult({ answer: "", sources: [] });
+
     try {
-      const res = await fetch(API_URL, {
+      const res = await fetch(STREAM_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: q }),
       });
-      if (!res.ok) throw new Error(`Server returned ${res.status}`);
-      setResult(await res.json());
+      if (!res.ok || !res.body) throw new Error(`Server returned ${res.status}`);
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const messages = buffer.split("\n\n");
+        buffer = messages.pop();
+        for (const message of messages) handleEvent(message);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -52,7 +81,7 @@ export default function App() {
       {result && (
         <div className="card">
           <div className="answer">{result.answer}</div>
-          <h3>Sources</h3>
+          {result.sources.length > 0 && <h3>Sources</h3>}
           {result.sources.map((s, i) => (
             <div className="source" key={i}>
               <div className="meta">
