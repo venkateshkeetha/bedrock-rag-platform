@@ -3,6 +3,8 @@ import pathlib
 from rag import embed, cosine, answer
 
 TOP_K = 4
+MIN_SCORE = 0.5
+NOT_COVERED = "I don't have information on that in my documents."
 
 _records = json.loads(pathlib.Path("data/index.json").read_text(encoding="utf-8"))
 
@@ -31,5 +33,7 @@ def format_sources(matches):
 
 def ask_question(question):
     matches = retrieve(question)
+    if matches[0][0] < MIN_SCORE:
+        return {"answer": NOT_COVERED, "sources": []}
     text = answer(question, [r for _, r in matches])
     return {"answer": text, "sources": format_sources(matches)}

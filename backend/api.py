@@ -6,7 +6,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from rag import answer_stream
-from search import ask_question, format_sources, retrieve
+from search import MIN_SCORE, NOT_COVERED, ask_question, format_sources, retrieve
 
 app = FastAPI(title="Bedrock RAG API")
 
@@ -29,14 +29,18 @@ def sse(event, data):
 @app.post("/ask")
 def ask(req: AskRequest):
     return ask_question(req.question)
-
-
+    
 @app.post("/ask/stream")
 def ask_stream(req: AskRequest):
     matches = retrieve(req.question)
     chunks = [r for _, r in matches]
+    covered = matches[0][0] >= MIN_SCORE
 
     def generate():
+        if not covered:
+            yield sse("token", NOT_COVERED)
+            yield sse("done", "")
+            return
         yield sse("sources", format_sources(matches))
         try:
             for token in answer_stream(req.question, chunks):
