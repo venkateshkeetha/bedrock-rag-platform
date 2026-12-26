@@ -3,6 +3,13 @@ import "./App.css";
 
 const STREAM_URL = "http://127.0.0.1:8000/ask/stream";
 
+const EXAMPLES = [
+  "How does adaptive bitrate streaming work?",
+  "What is a CDN and why does it reduce latency?",
+  "How does DRM protect content?",
+  "Who won the 2018 World Cup?",
+];
+
 export default function App() {
   const [question, setQuestion] = useState("");
   const [result, setResult] = useState(null);
@@ -25,8 +32,8 @@ export default function App() {
     }
   }
 
-  async function handleAsk() {
-    const q = question.trim();
+  async function handleAsk(text = question) {
+    const q = text.trim();
     if (!q) return;
     setLoading(true);
     setError("");
@@ -71,9 +78,25 @@ export default function App() {
           onKeyDown={(e) => e.key === "Enter" && handleAsk()}
           placeholder="e.g. How do CDNs reduce latency?"
         />
-        <button onClick={handleAsk} disabled={loading}>
+        <button onClick={() => handleAsk()} disabled={loading}>
           {loading ? "Thinking..." : "Ask"}
         </button>
+      </div>
+
+      <div className="examples">
+        {EXAMPLES.map((ex) => (
+          <button
+            key={ex}
+            className="chip"
+            disabled={loading}
+            onClick={() => {
+              setQuestion(ex);
+              handleAsk(ex);
+            }}
+          >
+            {ex}
+          </button>
+        ))}
       </div>
 
       {error && <p className="error">Something went wrong: {error}</p>}

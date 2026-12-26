@@ -11,3 +11,7 @@ h1 { margin: 0 0 4px; }
 .source { border-top: 1px solid #eee; padding-top: 10px; margin-top: 10px; font-size: 14px; }
 .source .meta { color: #555; font-weight: 600; }
 .source p { margin: 4px 0 0; color: #444; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { padding: 6px 12px; font-size: 14px; border: 1px solid #cdd3dc; border-radius: 999px; background: #fff; color: #333; cursor: pointer; }
+.chip:hover:not(:disabled) { background: #eef3ff; border-color: #2563eb; }
+.chip:disabled { opacity: 0.5; cursor: default; }
